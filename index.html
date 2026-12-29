@@ -34,18 +34,27 @@ s1:["الأولى",{"3-4":"المشدد الأغن، أحكام النون (ال
 s2:["الثانية",{"7-8":"ما سبق + أحكام الميم الساكنة","9-10":"ما سبق + الإدغامات ولام لفظ الجلالة","*":"ما سبق + همزة الوصل وأحكام الراء"},[[2,'e',A],[.5,'q',TF+"|تمطيط|تردد"],[2,'x',"إبدال حرف بآخر|عدم القلقلة|عدم تحقيق المشدد|عدم إتمام الحركات"],[1,'x',"إضافة همزة أو هاء عند الوقف|عدم تبيين الحرف الأخير|عدم تحقيق الهمزة|قلقلة السواكن|القراءة بالنبر|تطويل أو إنقاص أزمنة الغنن"]]],
 s3:["الثالثة",{"13-14":"ما سبق + المد الأصلي","15-16":"ما سبق + المد بسبب الهمز، العارض للسكون، اللين","*":"ما سبق + المد اللازم والألفات السبعة"},[[2,'e',A],[.5,'q',"تمطيط|تردد|"+TF],[2,'x',"إبدال حرف بآخر|عدم القلقلة|عدم تحقيق المشدد|عدم إتمام الحركات|قلقلة السواكن|القراءة بالنبر|تطويل أو إنقاص أزمنة الغنن"],[1,'x',"إضافة همزة أو هاء عند الوقف|عدم تبيين الحرف الأخير|عدم تحقيق الهمزة|التقليل أو الإمالة|خطأ في أداء الإخفاء|خطأ في أداء الإدغام"]]],
 s4:["الرابعة والخامسة وكامل القرآن",{"*":"جميع أحكام التجويد + القلقلة"},[[2,'e',A],[.5,'q',"تمطيط|تردد|"+TF+"|عدم تحقيق المشدد|عدم إتمام الحركات|عدم تحقيق الهمزة"],[2,'x',"إبدال حرف بآخر|قلقلة السواكن|القراءة بالنبر|تطويل أو إنقاص أزمنة الغنن|إضافة همزة أو هاء عند الوقف|قراءة مشوبة بغنة|تطويل أو إنقاص أزمنة المدود"],[1,'x',"عدم تبيين الحرف الأخير|التقليل أو الإمالة|خطأ في أداء الإخفاء|خطأ في أداء الإدغام|إطالة المد الأصلي"]]]};
-const name=k=>k=="full"?"كامل القرآن":"الأجزاء "+k;
-const auto=k=>{if(k=="full")return's4';const a=+k.split('-')[0];return k=="1-2"?'t':a<7?'s1':a<13?'s2':a<19?'s3':'s4'};
+// الأجزاء المفردة: أسئلتها من نماذج الملف بحسب صفحة كل سؤال
+const JS=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582,605];
+const base0=Object.keys(D).filter(k=>k!='full'),span=k=>k.split('-').map(Number);
+for(let n=1;n<=30;n++){const seen={},pool=[];base0.forEach(k=>D[k].m.forEach(m=>m.forEach(r=>{const p=+r[0],id=r.join();if(p>=JS[n-1]&&p<JS[n]&&!seen[id]){seen[id]=1;pool.push(r)}})));
+pool.sort((a,b)=>a[0]-b[0]);const num=Math.max(1,Math.floor(pool.length/5)),m=Array.from({length:num},()=>[]);pool.forEach((r,i)=>m[i%num].push(r));
+const tk=base0.filter(k=>{const[a,b]=span(k);return n>=a&&n<=b}).sort((a,b)=>(span(a)[1]-span(a)[0])-(span(b)[1]-span(b)[0]))[0];D['j'+n]={m,t:D[tk].t}}
+const name=k=>k=="full"?"كامل القرآن":k[0]=='j'?"الجزء "+k.slice(1):"الأجزاء "+k;
+const last=k=>k=='full'?30:k[0]=='j'?+k.slice(1):span(k)[1];
+const auto=k=>{const e=last(k);return e<=2?'t':e<=6?'s1':e<=12?'s2':e<=18?'s3':'s4'};
+const RULES=[[3,"المشدد الأغن|الإظهار|الإدغام"],[5,"الإخفاء|الإقلاب"],[7,"الإظهار الشفوي|الإخفاء الشفوي|الإدغام الشفوي"],[9,"إدغام المتماثلين والمتجانسين والمتقاربين|لام لفظ الجلالة"],[11,"همزة الوصل|أحكام الراء"],[13,"المد الأصلي"],[15,"المد المتصل|المد المنفصل|الصلة الكبرى|المد العارض للسكون|مد اللين"],[17,"المد اللازم|الألفات السبعة"],[19,"القلقلة"]];
+const rules=(g,st)=>{const cap={t:0,s1:6,s2:12,s3:18,s4:30}[st],e=auto(g)==st?last(g):cap;return RULES.filter(r=>r[0]<=e).flatMap(r=>r[1].split('|'))};
 const opt=(v,t,s)=>`<option value="${v}" ${v==s?'selected':''}>${t}</option>`;
 const esc=s=>s.replace(/[&<>"]/g,x=>`&#${x.charCodeAt(0)};`);
 const rnd=(g,old)=>{const n=D[g].m.length;let i=Math.floor(Math.random()*n);if(n>1&&i===old)i=(i+1)%n;return i};
 const fresh=g=>({g,m:rnd(g),st:auto(g),n:'',q:0,k:[]});
-let c,tab=0,sel=null,open=false,armed=false,W=ls('w',{base:100,warn:3,err:5}),Q=window.Q||null,qErr=false;
+let c,tab=0,sel=null,open=true,armed=false,W=ls('w2',{base:90,mawrid:10,warn:3,err:5}),del=-1,Q=window.Q||null,qErr=false;
 c=ls('cur2',null)||fresh("1-2");
-const items=()=>{const s=S[c.st],o=[];if(s[1])o.push({id:'asl',t:"خطأ في أصل الحكم",p:1,k:'e'});s[2].forEach(([p,k,l])=>l.split('|').forEach(t=>o.push({id:t,t,p,k})));o.push({id:'w',t:"تنبيه (لحن جلي)",p:W.warn,k:'e'},{id:'x',t:"خطأ (لحن جلي)",p:W.err,k:'e'});return o};
+const items=()=>{const s=S[c.st],o=[];rules(c.g,c.st).forEach(r=>o.push({id:'asl:'+r,t:r,p:1,k:'e',a:1}));s[2].forEach(([p,k,l])=>l.split('|').forEach(t=>o.push({id:t,t,p,k})));o.push({id:'w',t:"تنبيه (لحن جلي)",p:W.warn,k:'e'},{id:'x',t:"خطأ (لحن جلي)",p:W.err,k:'e'});return o};
 // كل علامة: {id,q,w:رقم الكلمة,t:نص الكلمة}
-function cost(){const seen={};return c.k.map(m=>{const i=items().find(x=>x.id==m.id),key=i.k=='e'?null:i.k=='q'?m.id+m.q:m.id;let p=i.p;if(key){if(seen[key])p=0;seen[key]=1}return{...m,p,name:i.t}})}
-const cut=()=>+cost().reduce((a,m)=>a+m.p,0).toFixed(1),score=()=>+Math.max(0,W.base-cut()).toFixed(1);
+function cost(){const seen={};return c.k.map(m=>{const i=items().find(x=>x.id==m.id),key=i.k=='e'?null:i.k=='q'?m.id+m.q:m.id;let p=i.p;if(key){if(seen[key])p=0;seen[key]=1}return{...m,p,name:(i.a?'أصل الحكم: ':'')+i.t}})}
+const cut=()=>+cost().reduce((a,m)=>a+m.p,0).toFixed(1),quran=()=>+Math.max(0,W.base-cut()).toFixed(1),mw=()=>+Math.max(0,W.mawrid-(c.mw||0)).toFixed(1),score=()=>+(quran()+mw()).toFixed(1);
 const bare=t=>t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/^سورة\s*/,'').trim();
 // Q = [[رقم الصفحة, رقم السورة, رقم الآية, النص]], N = أسماء السور
 function range([p,f,t]){p=+p;const L=Q.a;let fn=parseInt(f),tn=parseInt(t),su=null;
@@ -58,42 +67,77 @@ const r=range(q);let w=0,h=r.warn?'<p class="m">تعذّر تحديد المقط
 r.l.forEach(a=>{if(a[1]!=su){su=a[1];body+=`<div class="m">سورة ${bare(Q.n[su-1])}</div>`}
 a[3].split(' ').forEach(x=>{const i=w++,bad=c.k.some(m=>m.q==c.q&&m.w==i);body+=`<span data-a="word" data-v="${i}" class="${sel&&sel.w==i?'sel':bad?'bad':''}">${x}</span> `});body+=`﴿${a[2].toLocaleString('ar-EG')}﴾ `});
 return h+`<div class="aya">${body}</div>`}
-function btns(){return[...new Set(items().map(i=>i.p+'|'+i.k))].map(g=>{const[p,k]=g.split('|');return`<h2>يُخصم ${p} ${{e:"لكل خطأ",q:"مرة لكل سؤال",x:"مرة على كامل الاختبار"}[k]}</h2><div class="chips">${items().filter(i=>i.p+'|'+i.k==g).map(i=>{const n=c.k.filter(m=>m.id==i.id&&m.q==c.q).length;return`<button class="${n?'on':''}" data-a="add" data-v="${i.id}">${i.t}${n?' ('+n+')':''}</button>`}).join('')}</div>`}).join('')}
-function report(){const M=D[c.g].m[c.m],L=cost();return`مختبِر السفرة\nالطالب: ${c.n||'—'}\n${name(c.g)}، النموذج ${c.m+1}، المرحلة ${S[c.st][0]}\nالدرجة: ${score()} من ${W.base}\n`+M.map((q,i)=>{const e=L.filter(m=>m.q==i);return`\nالسؤال ${i+1}: صفحة ${q[0]}، من ${q[1]} إلى ${q[2]}\n`+(e.length?e.map(m=>`- ${m.name}${m.t?' «'+m.t+'»':''} (-${m.p})`).join('\n'):'- لا أخطاء')}).join('\n')}
+function btns(){const key=i=>i.p+'|'+i.k+'|'+(i.a||0);return[...new Set(items().map(key))].map(g=>{const[p,k,as]=g.split('|');return`<h2>${+as?'أصل الحكم الذي أخطأ به: ':''}يُخصم ${p} ${{e:"لكل خطأ",q:"مرة لكل سؤال",x:"مرة على كامل الاختبار"}[k]}</h2><div class="chips">${items().filter(i=>key(i)==g).map(i=>{const n=c.k.filter(m=>m.id==i.id&&m.q==c.q).length;return`<button class="${n?'on':''}" data-a="add" data-v="${i.id}">${i.t}${n?' ('+n+')':''}</button>`}).join('')}</div>`}).join('')}
+function report(){const M=D[c.g].m[c.m],L=cost();return`مختبِر السفرة\nالطالب: ${c.n||'—'}\n${name(c.g)}، النموذج ${c.m+1}، المرحلة ${S[c.st][0]}\nالدرجة: ${score()} من ${W.base+W.mawrid}\nمورد الظمآن: ${mw()} من ${W.mawrid}\nالقرآن: ${quran()} من ${W.base}\n`+M.map((q,i)=>{const e=L.filter(m=>m.q==i);return`\nالسؤال ${i+1}: صفحة ${q[0]}، من ${q[1]} إلى ${q[2]}\n`+(e.length?e.map(m=>`- ${m.name}${m.t?' «'+m.t+'»':''} (-${m.p})`).join('\n'):'- لا أخطاء')}).join('\n')}
 async function share(text){try{const P=window.Capacitor?.Plugins?.Share;if(P)await P.share({title:'نتيجة الاختبار',text});else if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('#msg').textContent='نُسخ التقرير، الصقه في المراسلة.'}}catch(e){}}
-function draw(){sv('cur2',c);sv('w',W);
-$('#tabs').innerHTML=["الاختبار","السجل","الإعدادات"].map((t,i)=>`<button class="${i==tab?'on':''}" data-a="tab" data-v="${i}">${t}</button>`).join('');
+// تقييم واجب الصفحة: الوحدة سدس تنبيه (تنبيه=6، خطأ=12، أصل الحكم=3، لحن خفي=2)
+const H0="حذف المد الأصلي|الحروف اللثوية|اللام الشمسية والقمرية|تحويل الحركة لمد|عدم إتمام الحركات|تفخيم المرقق|ترقيق المفخم|عدم تحقيق الحروف المشددة|إبدال حرف بآخر",H2="إضافة همزة أو هاء عند الوقف|عدم تبيين الحرف الأخير|عدم تحقيق الهمزة|قلقلة السواكن|القراءة بالنبر|تطويل أو إنقاص أزمنة الغنن",H3="التقليل أو الإمالة|خطأ في أداء الإخفاء|خطأ في أداء الإدغام";
+const HID={t:[H0],s1:[H0,"تمطيط|تردد|عدم القلقلة"],s2:[H0,"تمطيط|تردد|عدم القلقلة",H2],s3:[H0,"تمطيط|تردد|عدم القلقلة",H2,H3],s4:[H0,"تمطيط|تردد",H2,H3,"قراءة مشوبة بغنة|تطويل أو إنقاص أزمنة المدود|إطالة المد الأصلي"]};
+const ONCE=["تردد","القراءة بالنبر","التقليل أو الإمالة","قراءة مشوبة بغنة"];
+let pg=ls('pg',null)||{p:1,n:'',st:'',k:[]},psel=null;
+const juz=p=>JS.filter(x=>x<=p).length,pst=()=>pg.st||auto('j'+juz(pg.p));
+const pitems=()=>[{id:'تنبيه',u:6,h:'لحن جلي'},{id:'خطأ',u:12,h:'لحن جلي'},...rules('j'+juz(pg.p),pst()).map(id=>({id,u:3,h:'أصل الحكم (نصف تنبيه)'})),...HID[pst()].join('|').split('|').map(id=>({id,u:2,h:'اللحن الخفي (ثلث تنبيه)'}))];
+function pcost(){const seen={};return pg.k.map(m=>{const i=pitems().find(x=>x.id==m.id)||{u:0};let u=i.u;if(ONCE.includes(m.id)){const nth=seen[m.id]=(seen[m.id]||0)+1;u=nth==(m.id=='تردد'?3:1)?i.u:0}return{...m,u}})}
+const fr=u=>{const w=Math.floor(u/6),f=['','⅙','⅓','½','⅔','⅚'][u%6];return(w||!f?w:'')+(f?(w?' و':'')+f:'')};
+const total=()=>pcost().reduce((a,m)=>a+m.u,0),grade=()=>["تفوق","ممتاز","جيد جدًا","جيد","إعادة"][Math.min(4,Math.floor(total()/6))];
+const preport=()=>`تقييم واجب الصفحة\nالطالب: ${pg.n||'—'}\nالصفحة ${pg.p} (الجزء ${juz(pg.p)})، المرحلة ${S[pst()][0]}\nالتقدير: ${grade()}\nمجموع ما يعادل التنبيهات: ${fr(total())}\n`+(pg.k.length?pcost().map(m=>`- ${m.id}${m.t?' «'+m.t+'»':''}`).join('\n'):'- لا أخطاء');
+function pbtns(){const L=pitems();return[...new Set(L.map(i=>i.h))].map(h=>`<h2>${h}</h2><div class="chips">${L.filter(i=>i.h==h).map(i=>{const n=pg.k.filter(m=>m.id==i.id).length;return`<button class="${n?'on':''}" data-a="Padd" data-v="${i.id}">${i.id}${n?' ('+n+')':''}</button>`}).join('')}</div>`).join('')}
+function ptext(){if(!Q)return`<p class="m">${qErr?'نص المصحف غير متاح هنا، ويظهر في تطبيق APK.':'جارٍ تحميل نص المصحف…'}</p>`;let w=0,su=0,h='';
+Q.a.filter(a=>a[0]==pg.p).forEach(a=>{if(a[1]!=su){su=a[1];h+=`<div class="m">سورة ${bare(Q.n[su-1])}</div>`}a[3].split(' ').forEach(x=>{const i=w++;h+=`<span data-a="Pword" data-v="${i}" class="${psel&&psel.w==i?'sel':pg.k.some(m=>m.w==i)?'bad':''}">${x}</span> `});h+=`﴿${a[2].toLocaleString('ar-EG')}﴾ `});return`<div class="aya">${h}</div>`}
+function pview(){return`<input data-p="n" placeholder="اسم الطالب" value="${esc(pg.n)}"><div class="two" style="margin-top:8px"><input data-p="p" type="number" min="1" max="604" value="${pg.p}" aria-label="رقم الصفحة"><select data-p="st">${opt('','المرحلة حسب الجزء',pg.st)}${Object.keys(S).map(k=>opt(k,"المرحلة "+S[k][0],pg.st)).join('')}</select></div>
+<div class="two" style="margin-top:8px"><button data-a="Pnav" data-v="-1">الصفحة السابقة</button><button data-a="Pnav" data-v="1">الصفحة التالية</button></div>
+<div id="score"><span>التقدير<br><small class="m">يعادل ${fr(total())} تنبيه</small></span><b>${grade()}</b></div>${ptext()}
+<p class="m">اضغط على الكلمة ثم اختر النوع. «تنبيه»: نُبّه فصحّح بنفسه. «خطأ»: صحّح له المعلم.</p>
+${pg.k.length?`<h2>المسجّل (اضغط للحذف)</h2><div class="chips">${pg.k.map((m,i)=>`<button data-a="Pdel" data-v="${i}">${m.id}${m.t?' «'+m.t+'»':''} ×</button>`).join('')}</div>`:''}
+${psel?'':pbtns()}
+<nav><button class="go" data-a="Pshare">مشاركة</button><button data-a="Psave">حفظ</button><button data-a="Pnew">مسح</button></nav><p class="m" id="msg"></p>
+${psel?`<div style="height:50vh"></div><div id="sheet"><b>«${psel.t}»</b> <button data-a="Pclose">إغلاق</button>${pbtns()}</div>`:''}`}
+const goPage=p=>{p=Math.min(604,Math.max(1,p||1));if(p!=pg.p){pg.p=p;pg.k=[]}psel=null};
+function pact(a,v,b){let msg='';if(a=='Pshare')return share(preport());
+if(a=='Pword')psel={w:+v,t:b.textContent};if(a=='Pclose')psel=null;if(a=='Padd'){pg.k.push({id:v,...psel});psel=null}
+if(a=='Pdel')pg.k.splice(+v,1);if(a=='Pnav')goPage(pg.p+ +v);if(a=='Pnew'){pg.k=[];psel=null}
+if(a=='Psave'){const L=ls('log2',[]);L.unshift({n:pg.n||'بدون اسم',s:grade(),i:"الصفحة "+pg.p,d:new Date().toLocaleDateString('ar'),r:preport()});sv('log2',L);msg='حُفظ التقييم.'}
+draw();if(msg)$('#msg').textContent=msg}
+function draw(){sv('cur2',c);sv('w2',W);sv('pg',pg);
+$('#tabs').innerHTML=[[0,"الاختبار"],[3,"الصفحات"],[1,"السجل"],[2,"الإعدادات"]].map(([i,t])=>`<button class="${i==tab?'on':''}" data-a="tab" data-v="${i}">${t}</button>`).join('');
 const G=D[c.g];let h='';
 if(tab==0){const M=G.m[c.m],q=M[c.q],s=S[c.st],asl=s[1]&&(s[1][c.g]||s[1]['*']),here=cost().map((m,i)=>[m,i]).filter(([m])=>m.q==c.q);
-h=`<input data-f="n" placeholder="اسم الطالب" value="${esc(c.n)}"><div class="two" style="margin-top:8px"><select data-f="g">${Object.keys(D).map(k=>opt(k,name(k),c.g)).join('')}</select><select data-f="m">${G.m.map((_,i)=>opt(i,"النموذج "+(i+1),c.m)).join('')}</select></div>
+h=`<input data-f="n" placeholder="اسم الطالب" value="${esc(c.n)}"><div class="two" style="margin-top:8px"><select data-f="g"><optgroup label="اختبار جزء واحد">${Object.keys(D).filter(k=>k[0]=='j').map(k=>opt(k,name(k),c.g)).join('')}</optgroup><optgroup label="اختبار عدة أجزاء">${Object.keys(D).filter(k=>k[0]!='j').map(k=>opt(k,name(k),c.g)).join('')}</optgroup></select><select data-f="m">${G.m.map((_,i)=>opt(i,"النموذج "+(i+1),c.m)).join('')}</select></div>
 <button data-a="rnd" style="width:100%;margin-top:8px">نموذج عشوائي آخر</button>
 <select data-f="st" style="margin-top:8px">${Object.keys(S).map(k=>opt(k,"المرحلة "+S[k][0],c.st)).join('')}</select>
-<div id="score"><span>الدرجة<br><small class="m">خُصم ${cut()}</small></span><b>${score()}</b></div>
-<div class="qs">${M.map((_,i)=>`<button class="${i==c.q?'on':''}" data-a="q" data-v="${i}">${i+1}</button>`).join('')}</div>
+<div id="score"><span>الدرجة<br><small class="m">مورد ${mw()} + قرآن ${quran()}</small></span><b>${score()}</b></div>
+<h2>أولًا: مورد الظمآن (${mw()} من ${W.mawrid})</h2><details ${open?'open':''}><summary>أسئلة المورد</summary>${G.t.map(x=>`<img src="${x}" alt="أسئلة المورد">`).join('')}</details>
+<div class="chips"><button data-a="mw" data-v="0.5">خصم 0.5</button><button data-a="mw" data-v="1">خصم 1</button><button data-a="mw" data-v="2">خصم 2</button><button data-a="mw" data-v="-0.5">إرجاع 0.5</button></div>
+<h2>ثانيًا: القرآن (${quran()} من ${W.base})</h2><div class="qs">${M.map((_,i)=>`<button class="${i==c.q?'on':''}" data-a="q" data-v="${i}">${i+1}</button>`).join('')}</div>
 <div class="q">صفحة ${q[0]}، من ${q[1]} إلى ${q[2]}</div>${asl?`<p class="m">أصل الحكم: ${asl}</p>`:''}${ayat(q)}
 <p class="m">اضغط على الكلمة ثم اختر نوع الخطأ، أو اختر الخطأ من القائمة.</p>
 ${here.length?`<h2>أخطاء هذا السؤال (اضغط للحذف)</h2><div class="chips">${here.map(([m,i])=>`<button data-a="del" data-v="${i}">${m.name}${m.t?' «'+m.t+'»':''} −${m.p} ×</button>`).join('')}</div>`:''}
 ${sel?'':btns()}
-${G.t.length?`<details ${open?'open':''}><summary>نموذج التجويد</summary>${G.t.map(x=>`<img src="${x}" alt="نموذج تجويد">`).join('')}</details>`:''}
+
 <nav><button class="go" data-a="share">مشاركة النتيجة</button><button data-a="save">حفظ</button><button data-a="new">${armed?'اضغط للتأكيد':'طالب جديد'}</button></nav><p class="m" id="msg"></p>
 ${sel?`<div style="height:50vh"></div><div id="sheet"><b>«${sel.t}»</b> <button data-a="close">إغلاق</button>${btns()}</div>`:''}`}
-if(tab==1){const L=ls('log2',[]);h=L.length?L.map((r,i)=>`<div class="r"><b>${esc(r.n)}</b>: ${r.s}<br><span class="m">${r.i}، ${r.d}</span><br><button data-a="sh" data-v="${i}">مشاركة</button></div>`).join('')+'<p id="msg" class="m"></p>':'<p>لا نتائج بعد.</p>'}
-if(tab==2)h=[["base","الدرجة الكاملة"],["warn","خصم التنبيه"],["err","خصم الخطأ"]].map(([k,t])=>`<h2>${t}</h2><input type="number" step="0.1" data-w="${k}" value="${W[k]}">`).join('');
+if(tab==1){const L=ls('log2',[]);h=`<h2>إضافة نتيجة يدويًا</h2><input id="an" placeholder="اسم الطالب"><div class="two" style="margin-top:8px"><input id="as" type="number" step="0.5" placeholder="الدرجة"><input id="ai" placeholder="الاختبار أو ملاحظة"></div><button class="go" data-a="addlog" style="width:100%;margin-top:8px">إضافة</button><p id="msg" class="m"></p>`+(L.length?L.map((r,i)=>`<div class="r"><b>${esc(r.n)}</b>: ${r.s}<br><span class="m">${esc(r.i)}، ${r.d}</span><br><button data-a="sh" data-v="${i}">مشاركة</button> <button data-a="rm" data-v="${i}">${del==i?'اضغط للتأكيد':'حذف'}</button></div>`).join(''):'<p>لا نتائج بعد.</p>')}
+if(tab==2)h=[["base","درجة القرآن"],["mawrid","درجة المورد"],["warn","خصم التنبيه"],["err","خصم الخطأ"]].map(([k,t])=>`<h2>${t}</h2><input type="number" step="0.1" data-w="${k}" value="${W[k]}">`).join('');
+if(tab==3)h=pview();
 $('#v').innerHTML=h}
-document.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,v}=b.dataset;let msg='';if(a!='new')armed=false;
+document.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,v}=b.dataset;if(a[0]=='P')return pact(a,v,b);let msg='';if(a!='new')armed=false;if(a!='rm')del=-1;
+if(a=='rm'){if(del==+v){const L=ls('log2',[]);L.splice(+v,1);sv('log2',L);del=-1}else del=+v}
+if(a=='addlog'){const n=$('#an').value.trim(),sc=$('#as').value,info=$('#ai').value.trim()||'إضافة يدوية';if(!n||sc===''){$('#msg').textContent='اكتب الاسم والدرجة.';return}const d=new Date().toLocaleDateString('ar'),L=ls('log2',[]);L.unshift({n,s:+sc,i:info,d,r:`مختبِر السفرة\nالطالب: ${n}\nالدرجة: ${sc}\n${info}\n${d}`});sv('log2',L)}
+if(a=='mw')c.mw=Math.min(W.mawrid,Math.max(0,(c.mw||0)+ +v));
 if(a=='share')return share(report());if(a=='sh')return share(ls('log2',[])[v].r);
-if(a=='tab'){tab=+v;sel=null}if(a=='q'){c.q=+v;sel=null}if(a=='close')sel=null;
+if(a=='tab'){tab=+v;sel=null;psel=null}if(a=='q'){c.q=+v;sel=null}if(a=='close')sel=null;
 if(a=='word')sel={w:+v,t:b.textContent};
 if(a=='add'){c.k.push({id:v,q:c.q,...sel});sel=null}
 if(a=='del')c.k.splice(+v,1);
-if(a=='rnd'){c.m=rnd(c.g,c.m);c.q=0;c.k=[];sel=null}
+if(a=='rnd'){c.m=rnd(c.g,c.m);c.q=0;c.k=[];c.mw=0;sel=null}
 if(a=='new'){if(armed){c={...fresh(c.g),st:c.st};armed=false;sel=null}else armed=true}
 if(a=='save'){const L=ls('log2',[]);L.unshift({n:c.n||'بدون اسم',s:score(),i:name(c.g)+"، النموذج "+(c.m+1),d:new Date().toLocaleDateString('ar'),r:report()});sv('log2',L);msg='حُفظت النتيجة.'}
 draw();if(msg)$('#msg').textContent=msg};
 document.addEventListener('toggle',e=>{if(e.target.tagName=='DETAILS')open=e.target.open},true);
-document.onchange=e=>{const{f,w}=e.target.dataset,v=e.target.value;
+document.onchange=e=>{const k=e.target.dataset.p;if(k){const x=e.target.value;if(k=='n'){pg.n=x;sv('pg',pg);return}if(k=='p')goPage(+x);if(k=='st'){pg.st=x;pg.k=[];psel=null}draw();return}
+const{f,w}=e.target.dataset,v=e.target.value;
 if(w)W[w]=+v;if(f=='n'){c.n=v;sv('cur2',c);return}
-if(f=='g')c={...fresh(v),n:c.n};if(f=='m'){c.m=+v;c.q=0;c.k=[]}if(f=='st'){c.st=v;c.k=[]}
+if(f=='g')c={...fresh(v),n:c.n};if(f=='m'){c.m=+v;c.q=0;c.k=[];c.mw=0}if(f=='st'){c.st=v;c.k=[]}
 sel=null;draw()};
 if(window.FONT){new FontFace('AQ',`url(${window.FONT})`).load().then(f=>document.fonts.add(f))}
 draw();
